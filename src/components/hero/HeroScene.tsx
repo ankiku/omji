@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, SoftShadows } from "@react-three/drei";
+import { Environment } from "@react-three/drei";
 import * as THREE from "three";
 import { gsap } from "gsap";
 import { PalaceModel } from "./PalaceModel";
@@ -92,7 +92,10 @@ function SceneContent({
   return (
     <>
       <WarmFog />
-      <SoftShadows size={18} samples={12} focus={0.6} />
+      {/*
+        SoftShadows patches shadow chunks for legacy depth textures; Three r184 uses
+        sampler2DShadow + built-in Vogel/PCF in the same chunk → duplicate symbols / broken GLSL.
+      */}
       <ambientLight intensity={0.35} color="#ffe8d0" />
       <directionalLight
         castShadow
@@ -106,6 +109,8 @@ function SceneContent({
         shadow-camera-right={20}
         shadow-camera-top={20}
         shadow-camera-bottom={-20}
+        shadow-radius={5}
+        shadow-bias={-0.00025}
       />
       <hemisphereLight color="#fff5e6" groundColor="#7a5c45" intensity={0.55} />
       <DriftingLight />
@@ -152,6 +157,9 @@ export function HeroScene() {
       dpr={[1, 1.75]}
       camera={{ fov: 42, near: 0.1, far: 120 }}
       gl={{ antialias: true, alpha: false }}
+      onCreated={({ gl }) => {
+        gl.shadowMap.type = THREE.PCFShadowMap;
+      }}
       className="h-full w-full"
     >
       <SceneContent mouse={mouse} scrollY={scrollY} />
