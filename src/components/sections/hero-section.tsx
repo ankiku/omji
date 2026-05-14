@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { HeroCanvas } from "./hero/HeroCanvas";
+import { HeroCanvas } from "../hero/HeroCanvas";
 
 export function HeroSection() {
   return (
